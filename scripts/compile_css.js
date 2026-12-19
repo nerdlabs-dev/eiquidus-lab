@@ -3,10 +3,12 @@ const css_path = './public/css/';
 const theme_selector_filename = '_theme-selector.scss';
 const style_filename = 'style.scss';
 const style_min_filename = 'style.min.css'
-const custom_filename = 'custom.scss';
+const custom_source_filename = '_custom-source.txt';
 const custom_min_filename = 'custom.min.css'
 const theme_selector_template_text = `$theme-name: "replace";`;
 const settings = require('../lib/settings');
+// the coin's own look (shared_pages.custom_css, default custom.scss)
+const custom_filename = settings.shared_pages.custom_css || 'custom.scss';
 let compile_theme_css = false;
 let compile_custom_css = false;
 let theme_name = '';
@@ -42,6 +44,9 @@ if (!fs.existsSync(`${css_path}${theme_selector_filename}`)) {
 // check if the minified custom file exists
 if (!fs.existsSync(`${css_path}${custom_min_filename}`)) {
   // the minified custom file does not exist, so it is necessary to compile the css 
+  compile_custom_css = true;
+} else if (!fs.existsSync(`${css_path}${custom_source_filename}`) || fs.readFileSync(`${css_path}${custom_source_filename}`, 'utf-8') != custom_filename) {
+  // a different coin look was chosen since the last compile
   compile_custom_css = true;
 } else {
   const custom_stats = fs.statSync(`${css_path}${custom_filename}`);
@@ -79,6 +84,9 @@ if (compile_theme_css || compile_custom_css) {
 
     // save the minified css to file
     fs.writeFileSync(`${css_path}${custom_min_filename}`, custom_minified.css, 'utf-8');
+
+    // remember which file it was made from
+    fs.writeFileSync(`${css_path}${custom_source_filename}`, custom_filename, 'utf-8');
   }
 }
 

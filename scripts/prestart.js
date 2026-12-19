@@ -124,7 +124,7 @@ check_arguments_passed(function(pidName, node_env, reload) {
               // loop through the results
               for (let i = 0; i < result.length; i++) {
                 // check if this is an explorer process
-                if (result[i].name == 'explorer') {
+                if (result[i].name == settings.process_name) {
                   // explorer process exists, so reload the process
                   startOrReloadPm2 = 'reload';
                   break;
@@ -136,7 +136,7 @@ check_arguments_passed(function(pidName, node_env, reload) {
           }
 
           // setting the NODE_ENV variable is more easily done from here seeing at the syntax changes slightly depending on operating system
-          execSync(`${(process.platform == 'win32' ? 'set' : 'export')} NODE_ENV=${node_env} && pm2 ${startOrReloadPm2} ./bin/instance -i 0 -n explorer -p "./tmp/pm2.pid" --node-args="--stack-size=10000" --update-env`, {stdio : 'inherit'});
+          execSync(`${(process.platform == 'win32' ? 'set' : 'export')} NODE_ENV=${node_env} && pm2 ${startOrReloadPm2} ./bin/instance -i 0 -n "${settings.process_name}" -p "./tmp/pm2.pid" --node-args="--stack-size=10000" --update-env`, {stdio : 'inherit'});
           break;
         case 'forever':
           const path = require('path');
@@ -146,7 +146,7 @@ check_arguments_passed(function(pidName, node_env, reload) {
           // more info: https://github.com/foreversd/forever/issues/421
           // forever is therefore started from here to be able to more easily resolve the absolute path
           // also, setting the NODE_ENV variable is more easily done from here as well seeing at the syntax changes slightly depending on operating system
-          execSync(`${(process.platform == 'win32' ? 'set' : 'export')} NODE_ENV=${node_env} && forever ${startOrReloadForever} --append --uid "explorer" --pidFile "${path.resolve('./tmp/forever.pid')}" ./bin/cluster`, {stdio : 'inherit'});    
+          execSync(`${(process.platform == 'win32' ? 'set' : 'export')} NODE_ENV=${node_env} && forever ${startOrReloadForever} --append --uid "${settings.process_name}" --pidFile "${path.resolve('./tmp/forever.pid')}" ./bin/cluster`, {stdio : 'inherit'});    
           break;
       }
 

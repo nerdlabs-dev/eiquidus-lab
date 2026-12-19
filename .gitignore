@@ -1,6 +1,8 @@
 # CSS files generated on startup
 public/css/_theme-selector.scss
 public/css/style.min.css
+public/css/custom.min.css
+public/css/_custom-source.txt
 
 # Logs
 logs

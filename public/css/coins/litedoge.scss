@@ -1,0 +1,351 @@
+/*
+  LiteDoge explorer theme (shared_pages.custom_css = "coins/litedoge.scss")
+  Loads after the base theme (set "shared_pages.theme" to "Darkly").
+  Same layout as the FlapX look (custom.scss), in the colours of the
+  LiteDoge wallet's "LiteDoge" theme and coin logo:
+    navy  - the wallet window      gold  - the coin and the buttons
+    blue  - selections, headers    silver - the coin's rim
+  Written as plain CSS so it compiles with any Sass version.
+*/
+
+:root {
+  --ldoge-space:        #06183e;
+  --ldoge-space-2:      #0a2152;
+  --ldoge-panel:        #092458;
+  --ldoge-panel-hover:  #0d2e6e;
+  --ldoge-border:       #1d4385;
+  --ldoge-gold:         #ffcc00;
+  --ldoge-amber:         #ffa800;
+  --ldoge-blue:        #028efe;
+  --ldoge-silver:       #dbddde;
+  --ldoge-text:         #eef2f8;
+  --ldoge-muted:        #9fb0cf;
+
+  --bs-body-bg:         var(--ldoge-space);
+  --bs-body-color:      var(--ldoge-text);
+  --bs-border-color:    var(--ldoge-border);
+  --bs-link-color:      var(--ldoge-gold);
+  --bs-link-hover-color: var(--ldoge-amber);
+  --bs-primary:         #ffcc00;
+  --bs-primary-rgb:     255, 204, 0;
+  --bs-success:         #2ecc71;
+  --bs-success-rgb:     46, 204, 113;
+  --bs-info:            #028efe;
+  --bs-info-rgb:        2, 142, 254;
+}
+
+/* ---------- page background: deep navy ---------- */
+
+html, body {
+  background-color: var(--ldoge-space);
+  color: var(--ldoge-text);
+}
+
+body {
+  background-image: radial-gradient(ellipse at 50% -20%, #0d2e6e 0%, var(--ldoge-space) 60%);
+  background-attachment: fixed;
+}
+
+a, a:link, a:visited {
+  color: var(--ldoge-gold);
+  text-decoration: none;
+}
+
+a:hover, a:focus, a:active {
+  color: var(--ldoge-amber);
+}
+
+::selection {
+  background: rgba(255, 204, 0, 0.35);
+  color: #ffffff;
+}
+
+/* ---------- header / menu ---------- */
+
+.navbar, #main-header, .side-header, #side-offcanvas, .offcanvas {
+  background-color: rgba(6, 24, 62, 0.92) !important;
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--ldoge-border);
+}
+
+.side-header, #side-offcanvas {
+  border-bottom: 0;
+  border-right: 1px solid var(--ldoge-border);
+}
+
+.navbar .nav-link, .side-nav .nav-link {
+  color: var(--ldoge-silver) !important;
+  border-radius: 6px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.navbar .nav-link:hover, .navbar .nav-link:focus,
+.side-nav .nav-link:hover, .side-nav .nav-link:focus {
+  color: var(--ldoge-gold) !important;
+  background-color: rgba(255, 204, 0, 0.08);
+}
+
+.navbar .nav-item.active > .nav-link,
+.navbar .nav-link.active,
+.side-nav .nav-link.active {
+  color: var(--ldoge-space) !important;
+  background: linear-gradient(90deg, var(--ldoge-gold), var(--ldoge-amber));
+  font-weight: 600;
+}
+
+.navbar .nav-item.active .nav-icon,
+.side-nav .nav-link.active .nav-icon {
+  color: var(--ldoge-space) !important;
+}
+
+.nav-icon {
+  color: var(--ldoge-blue);
+}
+
+.navbar-brand img, .logo-main {
+  filter: drop-shadow(0 0 8px rgba(255, 204, 0, 0.35));
+}
+
+/* ---------- cards & panels ---------- */
+
+.card, .card-default {
+  background-color: var(--ldoge-panel);
+  border: 1px solid var(--ldoge-border) !important;
+  border-radius: 10px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.card-header {
+  background: linear-gradient(90deg, rgba(255, 204, 0, 0.14), rgba(2, 142, 254, 0.06)) !important;
+  border-bottom: 1px solid var(--ldoge-border) !important;
+  color: var(--ldoge-text);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.card-body {
+  background-color: var(--ldoge-panel);
+  color: var(--ldoge-text);
+}
+
+.header-panel, .header-panel .card {
+  border-top: 2px solid var(--ldoge-gold) !important;
+}
+
+.header-panel .card-header {
+  color: var(--ldoge-muted);
+  text-transform: uppercase;
+  font-size: 0.8rem;
+}
+
+.header-panel .card-body {
+  color: #ffffff;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+/* ---------- tables ---------- */
+
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--ldoge-text);
+  --bs-table-striped-bg: rgba(255, 255, 255, 0.025);
+  --bs-table-striped-color: var(--ldoge-text);
+  --bs-table-hover-bg: rgba(255, 204, 0, 0.08);
+  --bs-table-hover-color: #ffffff;
+  --bs-table-border-color: var(--ldoge-border);
+  color: var(--ldoge-text);
+  border-color: var(--ldoge-border);
+}
+
+.table > thead > tr > th, .table thead th {
+  background-color: var(--ldoge-space-2) !important;
+  color: var(--ldoge-blue) !important;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--ldoge-border) !important;
+}
+
+.table > :not(:first-child), .table-group-divider {
+  border-top: 1px solid var(--ldoge-gold) !important;
+}
+
+.table-bordered, .table-bordered > :not(caption) > * > * {
+  border-color: var(--ldoge-border) !important;
+}
+
+/* ---------- forms & search ---------- */
+
+.form-control, .form-select, input[type="search"], .dataTables_filter input, .dataTables_length select {
+  background-color: var(--ldoge-space-2) !important;
+  color: var(--ldoge-text) !important;
+  border: 1px solid var(--ldoge-border) !important;
+  border-radius: 8px;
+}
+
+.form-control:focus, .form-select:focus, input[type="search"]:focus {
+  border-color: var(--ldoge-gold) !important;
+  box-shadow: 0 0 0 0.2rem rgba(255, 204, 0, 0.25) !important;
+}
+
+.form-control::placeholder {
+  color: var(--ldoge-muted);
+}
+
+/* ---------- buttons ---------- */
+
+.btn-primary, .btn-success {
+  background: linear-gradient(90deg, var(--ldoge-gold), var(--ldoge-amber));
+  border: 0;
+  color: var(--ldoge-space) !important;
+  font-weight: 600;
+}
+
+.btn-primary:hover, .btn-primary:focus,
+.btn-success:hover, .btn-success:focus {
+  filter: brightness(1.1);
+  color: var(--ldoge-space) !important;
+}
+
+.btn-outline-primary, .btn-default, .btn-secondary {
+  background-color: transparent;
+  border: 1px solid var(--ldoge-gold);
+  color: var(--ldoge-gold);
+}
+
+.btn-outline-primary:hover, .btn-default:hover, .btn-secondary:hover {
+  background-color: rgba(255, 204, 0, 0.12);
+  color: #ffffff;
+}
+
+/* ---------- pagination ---------- */
+
+.pagination .page-link, .dataTables_paginate .page-link {
+  background-color: var(--ldoge-space-2);
+  border-color: var(--ldoge-border);
+  color: var(--ldoge-gold);
+}
+
+.pagination .page-item.active .page-link, .dataTables_paginate .page-item.active .page-link {
+  background: linear-gradient(90deg, var(--ldoge-gold), var(--ldoge-amber));
+  border-color: transparent;
+  color: var(--ldoge-space);
+  font-weight: 600;
+}
+
+.pagination .page-item.disabled .page-link {
+  background-color: var(--ldoge-space);
+  color: var(--ldoge-muted);
+}
+
+.dataTables_info, .dataTables_length, .dataTables_filter {
+  color: var(--ldoge-muted) !important;
+}
+
+/* ---------- badges & status colours ---------- */
+
+.badge.bg-primary, .badge.text-bg-primary {
+  background-color: var(--ldoge-gold) !important;
+  color: var(--ldoge-space) !important;
+}
+
+.badge.bg-success, .badge.text-bg-success, .text-bg-success {
+  background-color: var(--ldoge-amber) !important;
+  color: var(--ldoge-space) !important;
+}
+
+.badge.bg-info, .badge.text-bg-info {
+  background-color: var(--ldoge-blue) !important;
+}
+
+.text-success {
+  color: var(--ldoge-amber) !important;
+}
+
+.text-primary {
+  color: var(--ldoge-gold) !important;
+}
+
+.text-muted {
+  color: var(--ldoge-muted) !important;
+}
+
+/* ---------- tabs ---------- */
+
+.nav-tabs {
+  border-bottom-color: var(--ldoge-border);
+}
+
+.nav-tabs .nav-link {
+  color: var(--ldoge-silver);
+}
+
+.nav-tabs .nav-link.active {
+  background-color: var(--ldoge-panel);
+  border-color: var(--ldoge-border) var(--ldoge-border) var(--ldoge-panel);
+  color: var(--ldoge-gold);
+}
+
+/* ---------- tooltips & dropdowns ---------- */
+
+.tooltip-inner {
+  background-color: var(--ldoge-space-2);
+  border: 1px solid var(--ldoge-gold);
+  color: var(--ldoge-text);
+}
+
+.dropdown-menu {
+  background-color: var(--ldoge-panel);
+  border: 1px solid var(--ldoge-border);
+}
+
+.dropdown-item {
+  color: var(--ldoge-text);
+}
+
+.dropdown-item:hover, .dropdown-item:focus {
+  background-color: rgba(255, 204, 0, 0.12);
+  color: var(--ldoge-gold);
+}
+
+/* ---------- footer ---------- */
+
+.footer, #footer-container {
+  background-color: rgba(6, 24, 62, 0.95) !important;
+  border-top: 1px solid var(--ldoge-border);
+  color: var(--ldoge-muted);
+}
+
+.footer .social-link, .footer a {
+  color: var(--ldoge-silver);
+}
+
+.footer .social-link:hover, .footer a:hover {
+  color: var(--ldoge-gold);
+}
+
+/* ---------- scrollbars ---------- */
+
+* {
+  scrollbar-color: var(--ldoge-border) var(--ldoge-space);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--ldoge-space);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--ldoge-border);
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ldoge-blue);
+}

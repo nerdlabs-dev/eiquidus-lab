@@ -209,7 +209,7 @@ function get_block_data_from_wallet(block, res, orphan) {
 }
 
 function get_custom_hash() {
-  return get_file_timestamp('./public/css/custom.scss');
+  return get_file_timestamp('./public/css/' + settings.shared_pages.custom_css);
 }
 
 function get_style_hash() {
