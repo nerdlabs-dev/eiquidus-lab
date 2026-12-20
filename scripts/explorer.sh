@@ -1,6 +1,7 @@
 #!/bin/bash
-# Runs this explorer by hand. It never starts or stops the coin's wallet:
-# start the wallet yourself and let it catch up first.
+# Runs this explorer by hand. Nothing here starts by itself or at boot, and it
+# never starts or stops the coin's wallet: start the wallet (and MongoDB)
+# yourself and let the wallet catch up first.
 #
 #   ./explorer.sh check    is the wallet running, caught up, and does the
 #                          explorer's login to it work?
@@ -56,6 +57,9 @@ rpc() {   # $1 = method; prints the result, or ERROR:<reason>
 }
 
 check() {
+    if command -v systemctl >/dev/null && ! systemctl is-active -q mongod 2>/dev/null && ! pgrep -x mongod >/dev/null; then
+        echo "MongoDB is NOT running. Start it first: sudo systemctl start mongod"
+    fi
     echo "Wallet RPC: $RPC_HOST:$RPC_PORT, user '$RPC_USER' (from settings.json)"
     if [ -n "${DAEMON:-}" ]; then
         if pgrep -x "$DAEMON" >/dev/null; then

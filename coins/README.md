@@ -5,7 +5,7 @@ This explorer runs FlapX out of the box (`settings.json.template`,
 Other coins are kept here so one copy of the code serves every explorer, and
 several can run on the same server.
 
-| Coin | Settings template | Look | Images | Port | Database | pm2 name |
+| Coin | Settings template | Look | Images | Port | Database | Process name |
 |---|---|---|---|---|---|---|
 | FlapX | `settings.json.template` | `public/css/custom.scss` | `public/img`, `public/favicon-*` | 3001 | `explorerdb` | `explorer` |
 | LiteDoge | `coins/litedoge.settings.json.template` | `public/css/coins/litedoge.scss` | `public/img/coins/litedoge` | 3002 | `litedoge-explorerdb` | `litedoge-explorer` |

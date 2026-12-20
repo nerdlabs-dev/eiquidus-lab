@@ -43,15 +43,9 @@ Table of Contents
   - [Install Node Modules](#install-node-modules)
   - [Configure Explorer Settings](#configure-explorer-settings)
 - [Start/Stop the Explorer](#startstop-the-explorer)
-  - [Start Explorer (Use for Testing)](#start-explorer-use-for-testing)
-  - [Stop Explorer (Use for Testing)](#stop-explorer-use-for-testing)
-  - [Start Explorer Using PM2 (Recommended for Production)](#start-explorer-using-pm2-recommended-for-production)
-  - [Start Explorer Using PM2 and Log Viewer](#start-explorer-using-pm2-and-log-viewer)
-  - [Stop Explorer Using PM2 (Recommended for Production)](#stop-explorer-using-pm2-recommended-for-production)
-  - [Reload Explorer Using PM2 (Recommended for Production)](#reload-explorer-using-pm2-recommended-for-production)
-  - [Start Explorer Using Forever (Alternate Production Option)](#start-explorer-using-forever-alternate-production-option)
-  - [Stop Explorer Using Forever (Alternate Production Option)](#stop-explorer-using-forever-alternate-production-option)
-  - [Reload Explorer Using Forever (Alternate Production Option)](#reload-explorer-using-forever-alternate-production-option)
+  - [Start Explorer](#start-explorer)
+  - [Stop Explorer](#stop-explorer)
+  - [Running It in the Background](#running-it-in-the-background)
 - [Syncing Databases with the Blockchain](#syncing-databases-with-the-blockchain)
   - [Commands for Manually Syncing Databases](#commands-for-manually-syncing-databases)
   - [Sample Crontab](#sample-crontab)
@@ -347,7 +341,7 @@ cp ./settings.json.template ./settings.json
 
 ### Start/Stop the Explorer
 
-#### Start Explorer (Use for Testing)
+#### Start Explorer
 
 You can launch the explorer in a terminal window that will output all warnings and error msgs with one of the following cmds (be sure to run from within the explorer directory):
 
@@ -375,7 +369,7 @@ or (useful for crontab):
 cd /path/to/explorer && /path/to/npm run prestart && /path/to/node --stack-size=10000 ./bin/cluster 1
 ```
 
-#### Stop Explorer (Use for Testing)
+#### Stop Explorer
 
 To stop the explorer running with `npm start` you can end the process with the key combination `CTRL+C` in the terminal that is running the explorer, or from another terminal you can use one of the following cmds (be sure to run from within the explorer directory):
 
@@ -389,123 +383,9 @@ or (useful for crontab):
 cd /path/to/explorer && /path/to/node ./scripts/stop_explorer.js
 ```
 
-#### Start Explorer Using PM2 (Recommended for Production)
+#### Running It in the Background
 
-[PM2](https://www.npmjs.com/package/pm2) is a process manager for Node.js applications with a built-in load balancer that allows you to always keep the explorer alive and running even if it crashes. Once you have configured the explorer to work properly in a production environment, it is recommended to use PM2 to start and stop the explorer instead of `npm start` and `npm stop` to keep the explorer constantly running without the need to always keep a terminal window open.
-
-You can start the explorer using PM2 with one of the following terminal cmds (be sure to run from within the explorer directory):
-
-```
-npm run start-pm2
-```
-
-or (useful for crontab):
-
-```
-cd /path/to/explorer && /path/to/npm run prestart "pm2" && /path/to/pm2 start ./bin/instance -i 0 -n explorer -p "./tmp/pm2.pid" --node-args="--stack-size=10000"
-```
-
-**NOTE:** Use the following cmd to find the install path for PM2 (Linux only):
-
-```
-which pm2
-```
-
-#### Start Explorer Using PM2 and Log Viewer
-
-Alternatively, you can start the explorer using PM2 and automatically open the log viewer which will allow for viewing all warnings and error msgs as they come up by using one of the following terminal cmds (be sure to run from within the explorer directory):
-
-```
-npm run start-pm2-debug
-```
-
-or (useful for crontab):
-
-```
-cd /path/to/explorer && /path/to/npm run prestart "pm2" && /path/to/pm2 start ./bin/instance -i 0 -n explorer -p "./tmp/pm2.pid" --node-args="--stack-size=10000" && /path/to/pm2 logs
-```
-
-#### Stop Explorer Using PM2 (Recommended for Production)
-
-To stop the explorer when it is running via PM2 you can use one of the following terminal cmds (be sure to run from within the explorer directory):
-
-```
-npm run stop-pm2
-```
-
-or (useful for crontab):
-
-```
-cd /path/to/explorer && /path/to/pm2 stop explorer
-```
-
-#### Reload Explorer Using PM2 (Recommended for Production)
-
-The explorer can be stopped and restarted in a single cmd when it is running via PM2, which is often necessary after updating the explorer code for example. Use one of the following terminal cmds to reload the explorer (be sure to run from within the explorer directory):
-
-**NOTE:** Assuming the explorer has access to 2 or more cpus, this reload will be done in such a way that there will be zero-downtime while the restart is being performed. If you only have a single cpu then the explorer will be inaccessible for a few seconds while the restart is being performed.
-
-```
-npm run reload-pm2
-```
-
-or (useful for crontab):
-
-```
-cd /path/to/explorer && /path/to/pm2 reload explorer
-```
-
-#### Start Explorer Using Forever (Alternate Production Option)
-
-[Forever](https://www.npmjs.com/package/forever) is an alternative to PM2 which is another useful Node.js module that is used to always keep the explorer alive and running even if the explorer crashes or stops. Once you have configured the explorer to work properly in a production environment, forever can be used as an alternative to PM2 to start and stop the explorer instead of `npm start` and `npm stop` to keep the explorer constantly running without the need to always keep a terminal window open.
-
-You can start the explorer using forever with one of the following terminal cmds (be sure to run from within the explorer directory):
-
-```
-npm run start-forever
-```
-
-or (useful for crontab):
-
-```
-cd /path/to/explorer && /path/to/npm run prestart "forever"
-```
-
-**NOTE:** Use the following cmd to find the install path for forever (Linux only):
-
-```
-which forever
-```
-
-#### Stop Explorer Using Forever (Alternate Production Option)
-
-To stop the explorer when it is running via forever you can use one of the following terminal cmds (be sure to run from within the explorer directory):
-
-```
-npm run stop-forever
-```
-
-or (useful for crontab):
-
-```
-cd /path/to/explorer && /path/to/forever stop "explorer"
-```
-
-#### Reload Explorer Using Forever (Alternate Production Option)
-
-The explorer can be stopped and restarted in a single cmd when it is running via forever, which is often necessary after updating the explorer code for example. Use one of the following terminal cmds to reload the explorer (be sure to run from within the explorer directory):
-
-**NOTE:** The explorer will be inaccessible for a few seconds while the restart is being performed.
-
-```
-npm run reload-forever
-```
-
-or (useful for crontab):
-
-```
-cd /path/to/explorer && /path/to/forever restart "explorer"
-```
+This explorer does not use PM2, forever or system services: nothing starts it but you. To keep it running after you close the terminal, use `scripts/explorer.sh start` (and `scripts/explorer.sh stop`), or run `npm start` inside `screen` or `tmux`. See [coins/README.md](coins/README.md).
 
 ### Syncing Databases with the Blockchain
 
@@ -968,10 +848,6 @@ This error can appear when you try to run the explorer on a port number lower th
 **Error: Callback was already called**
 
 This error typically means there is some kind of connection issue between the explorer and the wallet daemon. The most common mistake that can cause this error is by configuring the wallet's P2P port # instead of the RPC port # in the settings.json. This can also happen if your wallet is not set up to accept RPC connections.
-
-**Warning: Accessing non-existent property 'padLevels' of module exports inside circular dependency**
-
-This warning is currently displayed when starting or stopping the explorer using the `forever` module. The good news is that this warning can safely be ignored although it can be confusing as to why it is displayed at all. This is a deep rooted issue with `forever` that is actively being discussed [here](https://github.com/foreversd/forever/issues/1077). Long story short is that `forever` depends on a number of outdated dependencies that require certain parts of the code to be rewritten and so far it has not been officially resolved yet. `Forever` is still included as an option for those who are used to using it although we recommend using `pm2` to run your production explorer since it is more modern and can do everything `forever` does and more.
 
 ### Donations / Support Us
 

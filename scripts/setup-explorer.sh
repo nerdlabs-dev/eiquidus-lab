@@ -8,8 +8,9 @@
 #
 # It looks at what's already on the machine first and uses it: the coin's
 # wallet program and config, MongoDB, Node.js, an explorer folder, cron jobs.
-# It never starts, stops or restarts the wallet, and never touches cron jobs,
-# explorers or services it didn't make.
+# It never starts, stops or restarts the wallet, never touches cron jobs or
+# explorers it didn't make, and sets up nothing that starts by itself (no
+# pm2, forever or system services): you start the wallet and the explorer.
 #
 # YES=1 in front takes the suggested answer to every question (for testing).
 
@@ -204,8 +205,14 @@ else
     fi
 fi
 if command -v mongod >/dev/null && ! systemctl is-active -q mongod; then
-    if ask "MongoDB isn't running. Start it, and have it start at boot (the explorer needs it)?" y; then
-        sudo systemctl enable -q --now mongod
+    if ask "MongoDB isn't running. Start it now (the explorer needs it)?" y; then
+        sudo systemctl start mongod
+    fi
+fi
+if command -v mongod >/dev/null && [ "$(systemctl is-enabled mongod 2>/dev/null)" != enabled ]; then
+    note "MongoDB doesn't start at boot: after a reboot, start it with: sudo systemctl start mongod"
+    if ask "Have MongoDB start at boot instead?" n; then
+        sudo systemctl enable -q mongod
     fi
 fi
 
@@ -363,23 +370,6 @@ elif ask "Add cron jobs that add new blocks every minute and peers every 5 minut
       echo "*/5 * * * * cd $EXPLORER_DIR && $NODE_BIN scripts/sync.js peers > /dev/null 2>&1 $TAG"
     ) | crontab -
     note "added (your other cron jobs are unchanged)"
-fi
-
-# leftovers from the older setup scripts (systemd service, pm2)
-if [ -f "/etc/systemd/system/$DAEMON.service" ] && grep -q "setup-explorer\|$COIN_NAME daemon" "/etc/systemd/system/$DAEMON.service"; then
-    warn "an earlier setup made a $DAEMON system service ($(systemctl is-enabled "$DAEMON" 2>/dev/null))"
-    if ask "Remove it (you start the wallet yourself; it stops the wallet if the service is running it)?" n; then
-        sudo systemctl disable -q --now "$DAEMON" 2>/dev/null || true
-        sudo rm -f "/etc/systemd/system/$DAEMON.service"; sudo systemctl daemon-reload
-        note "removed"
-    fi
-fi
-if command -v pm2 >/dev/null && pm2 jlist 2>/dev/null | grep -q "\"name\":\"$COIN-explorer\""; then
-    warn "an earlier setup runs this explorer under pm2 (it starts at boot)"
-    if ask "Take it out of pm2 (you start it with '$CMD start' instead)?" n; then
-        pm2 delete "$COIN-explorer" >/dev/null 2>&1 || true; pm2 save >/dev/null 2>&1 || true
-        note "removed"
-    fi
 fi
 
 if command -v ufw >/dev/null && sudo -n true 2>/dev/null && sudo ufw status | grep -q "Status: active"; then

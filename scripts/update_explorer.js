@@ -110,88 +110,27 @@ if (argument == '' || argument == 'dependencies-only') {
 if (reloadWebserver == true) {
   console.log(`${settings.localization.checking_webserver_running}.. ${settings.localization.please_wait}..\n`);
 
-  const path = require('path');
-  const lib = require('../lib/explorer');
-  var pidActive = false;
+  // the explorer is started by hand (npm start, or scripts/explorer.sh), not
+  // by pm2 or forever: ask a running explorer to restart itself
+  const request = require('postman-request');
 
-  // get a list of all files in the tmp directory
-  var tmpFiles = fs.readdirSync('./tmp');
-
-  // get a list of all pm2 pid files
-  var pm2Files = tmpFiles
-    .filter(file => file.startsWith('pm2') && file.endsWith('.pid'))
-    .map(file => path.basename(file, '.pid'));
-
-  // loop through the pm2 pid files and check if at least one is valid/active by testing the pid to see if it is running
-  for (var i = 0; i < pm2Files.length; i++) {
-    // check if the current pm2.pid file is valid
-    if (lib.is_locked([pm2Files[i]], true) == true) {
-      // this pid is active so stop checking
-      pidActive = true;
-      break;
-    }
-  }
-
-  // check if any pm2 pids were active
-  if (pidActive == true) {
-    // compile css and initialize database
-    init_database(function() {
-      console.log(`\n${settings.localization.reloading_explorer}.. ${settings.localization.please_wait}..\n`);
-
-      // reload pm2 using the zero-downtime reload function
-      execSync(`pm2 reload explorer`, {stdio : 'inherit'});
-
-      // add a new line for better spacing
-      console.log('');
+  request({uri: `http://localhost:${settings.webserver.port}/system/restartexplorer`, timeout: 1000}, function (error, response, summary) {
+    // check if there was an error
+    if (error != null) {
+      console.log('Webserver is not runnning\n');
 
       // finish the script
       exit();
-    });
-  } else {
-    // check if the forever pid file exists and is valid
-    if (fs.existsSync('./tmp/forever.pid') && lib.is_locked(['forever'], true) == true) {
-      // this pid is active
-      pidActive = true;
-    }
-
-    // check if the forever.pid is active
-    if (pidActive == true) {
+    } else {
       // compile css and initialize database
       init_database(function() {
         console.log(`\n${settings.localization.reloading_explorer}.. ${settings.localization.please_wait}..\n`);
 
-        // reload forever using the restart function
-        execSync(`forever restart explorer`, {stdio : 'inherit'});
-
-        // add a new line for better spacing
-        console.log('');
-
         // finish the script
         exit();
       });
-    } else {
-      const request = require('postman-request');
-
-      // try executing the restart explorer api
-      request({uri: `http://localhost:${settings.webserver.port}/system/restartexplorer`, timeout: 1000}, function (error, response, summary) {
-        // check if there was an error
-        if (error != null) {
-          console.log('Webserver is not runnning\n');
-
-          // finish the script
-          exit();
-        } else {
-          // compile css and initialize database
-          init_database(function() {
-            console.log(`\n${settings.localization.reloading_explorer}.. ${settings.localization.please_wait}..\n`);
-
-            // finish the script
-            exit();
-          });
-        }
-      });
     }
-  }
+  });
 } else {
   // finish the script
   exit();

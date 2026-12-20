@@ -6,13 +6,6 @@
     "start": "node --stack-size=10000 ./bin/cluster",
     "stop": "node ./scripts/stop_explorer.js",
     "start-instance": "npm run prestart && node --stack-size=10000 ./bin/cluster 1",
-    "start-forever": "npm run prestart \"forever production\"",
-    "stop-forever": "forever stop \"explorer\"",
-    "reload-forever": "npm run prestart \"forever production reload\"",
-    "start-pm2": "npm run prestart \"pm2 production\"",
-    "start-pm2-debug": "npm run prestart \"pm2 development\" && pm2 logs",
-    "stop-pm2": "pm2 stop explorer",
-    "reload-pm2": "npm run prestart \"pm2 production reload\"",
     "test": "node ./node_modules/jasmine/bin/jasmine.js test/*Spec.js",
     "prestart": "node ./scripts/prestart.js",
     "sync-blocks": "node ./scripts/sync.js index update",
@@ -48,8 +41,6 @@
     "serve-favicon": "^2.5.0"
   },
   "devDependencies": {
-    "forever": "^4.0.3",
-    "jasmine": "^6.1.0",
-    "pm2": "^7.0.1"
+    "jasmine": "^6.1.0"
   }
 }
