@@ -38,6 +38,10 @@ jobs:
           sleep 15
           curl -fsS http://localhost:3002/ | grep -q 'LiteDoge Explorer'
           curl -fsS http://localhost:3002/css/custom.min.css | grep -qi ffcc00 && echo "LiteDoge look: OK"
+          # the home page's summary (difficulty, hashrate...): must not crash the site
+          curl -fsS -H 'X-Requested-With: XMLHttpRequest' -H 'Referer: http://localhost:3002/' \
+               -H 'Accept: text/javascript, application/json' http://localhost:3002/ext/getsummary
+          echo
           timeout 90 ~/litedoge-explorer.sh sync || true
           curl -fsS http://localhost:3002/api/getblockcount
           ~/litedoge-explorer.sh updater
@@ -66,6 +70,22 @@ jobs:
           YES=1 bash scripts/setup-explorer.sh litedoge | tee /tmp/setup2.txt
           grep -q "differs" /tmp/setup2.txt
           ~/litedoge-explorer.sh check
+
+      - name: Wallet stopped - the explorer keeps running
+        run: |
+          set -x
+          litedoged -datadir="$HOME/.litedoge" stop
+          for i in $(seq 1 60); do pgrep -x litedoged || break; sleep 2; done
+          ~/litedoge-explorer.sh start
+          sleep 10
+          for i in 1 2 3; do
+            curl -sS -H 'X-Requested-With: XMLHttpRequest' -H 'Referer: http://localhost:3002/' \
+                 -H 'Accept: text/javascript, application/json' http://localhost:3002/ext/getsummary; echo
+          done
+          sleep 2
+          curl -fsS http://localhost:3002/ | grep -q 'LiteDoge Explorer' && echo "still up without the wallet: OK"
+          ! grep -q "TypeError\|DecimalError" ~/litedoge-explorer/explorer.log
+          ~/litedoge-explorer.sh stop
 
       - name: Logs
         if: failure()

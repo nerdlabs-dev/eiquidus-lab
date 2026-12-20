@@ -805,10 +805,13 @@ app.use('/ext/getsummary', function(req, res) {
                     difficulty = (isInternal ? lib.format_decimal_string(new Decimal(difficulty['proof-of-work'].toString()), { minFractionDigits: 2, maxFractionDigits: 8 }) : new Decimal(difficulty['proof-of-work'].toString()).toString());
                   else
                     difficulty = (isInternal ? lib.format_decimal_string(new Decimal(difficulty['proof-of-stake'].toString()), { minFractionDigits: 2, maxFractionDigits: 8 }) : new Decimal(difficulty['proof-of-stake'].toString()).toString());
-                } else
+                } else if (difficulty != null && difficulty !== '' && !isNaN(Number(difficulty)))
                   difficulty = (isInternal ? lib.format_decimal_string(new Decimal(difficulty.toString()), { minFractionDigits: 2, maxFractionDigits: 8 }) : new Decimal(difficulty.toString()).toString());
+                else
+                  difficulty = null; // the wallet didn't answer (not running, still loading): show "-" instead of crashing
 
-                if (hashrate == `${settings.localization.ex_error}: ${settings.localization.check_console}`)
+                // an error message, nothing (wallet not answering) or "-": show 0
+                if (hashrate == null || hashrate === '' || isNaN(Number(hashrate)))
                   hashrate = 0;
 
                 let mn_total = 0;
