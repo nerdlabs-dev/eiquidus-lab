@@ -37,12 +37,14 @@ ask() {
         case "$a" in [Yy]*) return 0 ;; [Nn]*) return 1 ;; esac
     done
 }
-# ask_value "question" default -> echoes the answer
+# ask_value "question" default -> echoes the answer (Enter keeps the default;
+# a stray y/n, as if it were a yes/no question, also keeps it)
 ask_value() {
     local q="$1" def="$2" a
     if [ -n "${YES:-}" ] || [ ! -r /dev/tty ]; then echo "$def"; return; fi
-    printf '    %s [%s] ' "$q" "$def" > /dev/tty
+    printf '    %s (Enter = %s) ' "$q" "$def" > /dev/tty
     read -r a < /dev/tty || a=""
+    case "$a" in [Yy]|[Yy][Ee][Ss]|[Nn]|[Nn][Oo]) a="" ;; esac
     echo "${a:-$def}"
 }
 
@@ -220,7 +222,8 @@ fi
 
 # ---------------------------------------------------------------- explorer
 step "$COIN_NAME explorer ($EXPLORER_DIR)"
-EXPLORER_DIR=$(ask_value "Explorer folder?" "$EXPLORER_DIR")
+EXPLORER_DIR=$(ask_value "Explorer folder (type a path to use another)?" "$EXPLORER_DIR")
+case "$EXPLORER_DIR" in /*) ;; *) EXPLORER_DIR="$HOME/$EXPLORER_DIR" ;; esac
 if [ -d "$EXPLORER_DIR/.git" ]; then
     if ask "Update its code (git pull)?" y; then
         git -C "$EXPLORER_DIR" pull -q --ff-only || warn "git pull failed (local changes?); left as it is"
@@ -298,11 +301,13 @@ fi
 # website port: not one another program already uses
 CUR_PORT=$(setting webserver port); CUR_PORT=${CUR_PORT:-$WEB_PORT}
 port_taken() { ss -ltnH 2>/dev/null | awk '{print $4}' | grep -q ":$1\$" && ! { [ -f explorer.pid ] && kill -0 "$(cat explorer.pid)" 2>/dev/null; }; }
-NEW_PORT=$(ask_value "Website port?" "$CUR_PORT")
+NEW_PORT=$(ask_value "Website port (type a number to change it)?" "$CUR_PORT")
+case "$NEW_PORT" in *[!0-9]*|"") NEW_PORT=$CUR_PORT ;; esac
 while port_taken "$NEW_PORT"; do
     warn "port $NEW_PORT is already in use on this machine"
     [ -z "${YES:-}" ] || die "port $NEW_PORT is in use"
-    NEW_PORT=$(ask_value "Website port?" "$((NEW_PORT + 1))")
+    NEW_PORT=$(ask_value "Website port (type a number)?" "$((NEW_PORT + 1))")
+    case "$NEW_PORT" in *[!0-9]*|"") NEW_PORT=$((CUR_PORT + 1)) ;; esac
 done
 [ "$NEW_PORT" = "$(setting webserver port)" ] || { set_setting webserver port "$NEW_PORT" num; note "website port set to $NEW_PORT"; }
 
