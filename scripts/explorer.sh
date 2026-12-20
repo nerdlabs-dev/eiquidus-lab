@@ -105,8 +105,11 @@ stop_pidfile() {   # $1 = pid file, $2 = name
 
 clear_stale_locks() {   # a lock left by an update that was cut off blocks every later one
     for f in tmp/index.pid tmp/peers.pid; do
-        [ -f "$f" ] && ! kill -0 "$(cat "$f")" 2>/dev/null && { rm -f "$f"; echo "(removed a stale $f)"; }
+        if [ -f "$f" ] && ! kill -0 "$(cat "$f")" 2>/dev/null; then
+            rm -f "$f"; echo "(removed a stale $f)"
+        fi
     done
+    return 0
 }
 
 case "${1:-status}" in
