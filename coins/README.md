@@ -10,8 +10,38 @@ several can run on the same server.
 | FlapX | `settings.json.template` | `public/css/custom.scss` | `public/img`, `public/favicon-*` | 3001 | `explorerdb` | `explorer` |
 | LiteDoge | `coins/litedoge.settings.json.template` | `public/css/coins/litedoge.scss` | `public/img/coins/litedoge` | 3002 | `litedoge-explorerdb` | `litedoge-explorer` |
 
-Each coin's setup script (`contrib/setup-explorer-vm.sh` in the coin's wallet
-repo) copies its template to `settings.json` and fills in the passwords.
+## Setting up a coin's explorer
+
+```
+bash <(curl -fsSL https://raw.githubusercontent.com/nerdlabs-dev/eiquidus-lab/master/scripts/setup-explorer.sh) litedoge
+```
+
+It shows what's on the machine (wallet program, config, MongoDB, Node.js,
+other explorers, ports in use, cron jobs), then asks before each step: use the
+wallet you have or build one, fix the wallet login, install MongoDB/Node.js if
+missing, download the explorer, cron jobs or not. It never starts, stops or
+restarts the wallet, and leaves alone anything it didn't make.
+
+Then, with the wallet running and caught up, `~/litedoge-explorer.sh`:
+
+| | |
+|---|---|
+| `check` | is the wallet running, and does the explorer's login to it work? Says exactly what's wrong if not |
+| `run` | run the website in the terminal and watch its output (Ctrl+C stops) |
+| `start` / `stop` | run it in the background (log: `explorer.log`) / stop it |
+| `sync` | add the new blocks now, with progress |
+| `updater` | keep adding blocks every minute in the background (instead of cron) |
+| `status` | what's running and the last log lines |
+
+The per-coin details the script needs (wallet program, data folder, config
+name, ports, wallet repo) are in `coins/<coin>.env`.
+
+### A VM per coin
+
+Set up one VM, clone it for the next coin, and on the clone run the setup
+with the new coin's name. MongoDB and Node.js are already there, so it only
+asks about the new coin's wallet and explorer. On the clone, remove the old
+coin's explorer folder and cron jobs if you don't want them.
 
 ## Adding a coin
 
@@ -24,5 +54,5 @@ repo) copies its template to `settings.json` and fills in the passwords.
    colours at the top).
 3. Put the logo, header logo, page title image and favicons in
    `public/img/coins/<coin>/`.
-4. Copy a coin's `setup-explorer-vm.sh` into the new coin's wallet repo and
-   change the names, ports and template at the top.
+4. Copy a `coins/<coin>.env` to `coins/<newcoin>.env` and change the
+   wallet program, data folder, config name, ports and wallet repo.

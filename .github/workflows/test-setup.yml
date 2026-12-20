@@ -1,0 +1,75 @@
+# Runs scripts/setup-explorer.sh for LiteDoge on a fresh Ubuntu 24.04 machine
+# (taking the suggested answer to every question), then starts the wallet by
+# hand and checks the explorer's check / start / sync / status / stop.
+name: Test explorer setup
+
+on:
+  push:
+    paths: [ 'scripts/setup-explorer.sh', 'scripts/explorer.sh', 'coins/**', '.github/workflows/test-setup.yml' ]
+  workflow_dispatch:
+
+jobs:
+  litedoge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup (suggested answers)
+        run: YES=1 bash scripts/setup-explorer.sh litedoge
+
+      - name: Nothing was started
+        run: |
+          ! pgrep -x litedoged
+          ! crontab -l 2>/dev/null | grep litedoge
+          ls -l ~/litedoge-explorer.sh
+
+      - name: Wallet not running yet - check says so
+        run: |
+          ~/litedoge-explorer.sh check | tee /tmp/check.txt || true
+          grep -q "NOT running" /tmp/check.txt
+
+      - name: Start the wallet by hand, then the explorer
+        run: |
+          set -x
+          litedoged -datadir="$HOME/.litedoge" -daemon
+          for i in $(seq 1 60); do ~/litedoge-explorer.sh check && break; sleep 5; done
+          ~/litedoge-explorer.sh start
+          sleep 15
+          curl -fsS http://localhost:3002/ | grep -q 'LiteDoge Explorer'
+          curl -fsS http://localhost:3002/css/custom.min.css | grep -qi ffcc00 && echo "LiteDoge look: OK"
+          timeout 90 ~/litedoge-explorer.sh sync || true
+          curl -fsS http://localhost:3002/api/getblockcount
+          ~/litedoge-explorer.sh updater
+          sleep 5
+          ~/litedoge-explorer.sh status
+          ~/litedoge-explorer.sh stop
+          sleep 2
+          ! curl -fsS http://localhost:3002/ > /dev/null 2>&1
+          pgrep -x litedoged && echo "the wallet is still running (the explorer never stops it): OK"
+
+      - name: Wrong wallet password - check says so
+        run: |
+          python3 - <<'PY'
+          import os, re
+          p = os.path.expanduser("~/litedoge-explorer/settings.json")
+          s = open(p).read()
+          m = re.search(r'"wallet"\s*:\s*\{', s); a, b = m.end(), s.index("}", m.end())
+          s = s[:a] + re.sub(r'("password"\s*:\s*)"[^"]*"', r'\1"wrong"', s[a:b], count=1) + s[b:]
+          open(p, "w").write(s)
+          PY
+          ~/litedoge-explorer.sh check | tee /tmp/check.txt || true
+          grep -q "LOGIN FAILED" /tmp/check.txt
+
+      - name: Running setup again fixes the login, changes nothing else
+        run: |
+          YES=1 bash scripts/setup-explorer.sh litedoge | tee /tmp/setup2.txt
+          grep -q "differs" /tmp/setup2.txt
+          ~/litedoge-explorer.sh check
+
+      - name: Logs
+        if: failure()
+        run: |
+          tail -40 ~/litedoge-explorer/explorer.log || true
+          tail -40 ~/litedoge-explorer/sync.log || true
+          tail -40 ~/.litedoge/debug.log || true
