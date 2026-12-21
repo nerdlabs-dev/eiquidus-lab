@@ -104,6 +104,18 @@ fi
 if command -v ss >/dev/null; then
     note "ports in use:       $(ss -ltnH 2>/dev/null | awk '{print $4}' | sed 's/.*://' | sort -un | tr '\n' ' ')"
 fi
+note "disk:               $(df -h / | awk 'NR==2 {print $4 " free of " $2 " (" $5 " used)"}')"
+if command -v mongosh >/dev/null && systemctl is-active -q mongod 2>/dev/null; then
+    DBS=$(mongosh --quiet --eval 'db.adminCommand({listDatabases:1}).databases.forEach(d => { if (!["admin","config","local"].includes(d.name)) print(d.name + " " + (d.sizeOnDisk/1e9).toFixed(2) + " GB") })' 2>/dev/null || true)
+    if [ -n "$DBS" ]; then
+        note "MongoDB databases:"
+        echo "$DBS" | sed 's/^/        /'
+    fi
+fi
+AVAIL_GB=$(df -BG --output=avail / | tail -1 | tr -dc 0-9)
+if [ "${AVAIL_GB:-0}" -lt 30 ]; then
+    warn "only ${AVAIL_GB} GB free: a long chain's explorer database can grow past 20 GB, plus the chain itself"
+fi
 note "Nothing below happens without a yes."
 
 # ---------------------------------------------------------------- wallet program
@@ -320,6 +332,28 @@ done
 
 # database login
 DB_NAME=$(setting dbsettings database); DB_USER=$(setting dbsettings user); DB_PASS=$(setting dbsettings password)
+
+# other explorers' databases, e.g. left on a VM cloned from another coin's
+if command -v mongosh >/dev/null && systemctl is-active -q mongod 2>/dev/null; then
+    for other in $(mongosh --quiet --eval 'db.adminCommand({listDatabases:1}).databases.forEach(d => print(d.name))' 2>/dev/null); do
+        case "$other" in admin|config|local|"$DB_NAME") continue ;; esac
+        ocoin=$(mongosh "$other" --quiet --eval 'const s = db.coinstats.findOne(); print(s && s.coin ? s.coin : "")' 2>/dev/null || true)
+        [ -n "$ocoin" ] || continue   # not an explorer database: leave it alone
+        osize=$(mongosh --quiet --eval "print((db.getSiblingDB('$other').stats().storageSize/1e9).toFixed(2))" 2>/dev/null || echo "?")
+        # is another explorer folder on this machine using it?
+        used_by=""
+        for d in "$HOME"/*/; do
+            [ "${d%/}" = "$EXPLORER_DIR" ] && continue
+            [ -f "$d/settings.json" ] && grep -q "\"database\"[[:space:]]*:[[:space:]]*\"$other\"" "$d/settings.json" && used_by="${d%/}"
+        done
+        if [ -n "$used_by" ]; then
+            note "database '$other' ($ocoin, $osize GB) belongs to the explorer in $used_by: leaving it"
+        elif ask "Database '$other' is the $ocoin explorer's ($osize GB) and no explorer here uses it (left from a cloned VM?). Delete it?" n; then
+            mongosh "$other" --quiet --eval 'db.dropDatabase()' >/dev/null
+            note "deleted '$other'"
+        fi
+    done
+fi
 if command -v mongosh >/dev/null && systemctl is-active -q mongod; then
     if [ "$DB_PASS" = "Nd^p2d77ceBX!L" ]; then
         DB_PASS=$(openssl rand -hex 24)
