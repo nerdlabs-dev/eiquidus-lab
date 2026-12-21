@@ -113,8 +113,8 @@ if command -v mongosh >/dev/null && systemctl is-active -q mongod 2>/dev/null; t
     fi
 fi
 AVAIL_GB=$(df -BG --output=avail / | tail -1 | tr -dc 0-9)
-if [ "${AVAIL_GB:-0}" -lt 30 ]; then
-    warn "only ${AVAIL_GB} GB free: a long chain's explorer database can grow past 20 GB, plus the chain itself"
+if [ "${AVAIL_GB:-0}" -lt 8 ]; then
+    warn "only ${AVAIL_GB} GB free: the chain and the explorer's database need room to grow (a very long chain can need 20 GB or more)"
 fi
 note "Nothing below happens without a yes."
 

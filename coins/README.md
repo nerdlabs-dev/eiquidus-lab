@@ -43,8 +43,9 @@ with the new coin's name. MongoDB and Node.js are already there, so it only
 asks about the new coin's wallet and explorer. It also offers to delete the
 old coin's explorer database that came along with the clone (it can be
 several GB). Remove the old coin's chain, explorer folder and cron jobs
-yourself if you don't want them. Give the VM a big enough disk first: a
-long chain plus its explorer database can need 30 GB or more.
+yourself if you don't want them. 25 GB is enough for most coins; a very
+long chain (LiteDoge, 5.5M+ blocks) plus its explorer database needs more,
+around 40 GB.
 
 ## Adding a coin
 
